@@ -1,0 +1,79 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35122.118
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{85E8EDB6-4F13-4E81-9A71-C224B0C1FC76}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{DD575ECD-51DE-41E3-9EBB-DFCFA7050018}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.UnitTests", "tests\MovieStreaming.Catalog.UnitTests\MovieStreaming.Catalog.UnitTests.csproj", "{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.Domain", "src\MovieStreaming.Catalog.Domain\MovieStreaming.Catalog.Domain.csproj", "{53028F20-37CD-495C-928D-57DFBAEFE08F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.Application", "src\MovieStreaming.Catalog.Application\MovieStreaming.Catalog.Application.csproj", "{6CE1AB53-16AD-45B1-A277-699821D893E4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.IntegrationTests", "tests\MovieStreaming.Catalog.IntegrationTests\MovieStreaming.Catalog.IntegrationTests.csproj", "{0430FBFC-3C60-4BE9-9611-19E91D7D49FF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.Infra.Data.EF", "src\MovieStreaming.Catalog.Infra.Data.EF\MovieStreaming.Catalog.Infra.Data.EF.csproj", "{92A4021B-D5F2-46DD-B309-5274E964D23D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.EndToEndTests", "tests\MovieStreaming.Catalog.EndToEndTests\MovieStreaming.Catalog.EndToEndTests.csproj", "{08107C5C-D353-4D78-997E-8CC7C892A1E0}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MovieStreaming.Catalog.Api", "src\MovieStreaming.Catalog.Api\MovieStreaming.Catalog.Api.csproj", "{6265EEBD-AE54-4B1E-9633-665DFFEBBC16}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "env", "env", "{76918C58-7E95-4864-8C59-B9641E22D5C7}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.yml = docker-compose.yml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{53028F20-37CD-495C-928D-57DFBAEFE08F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53028F20-37CD-495C-928D-57DFBAEFE08F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53028F20-37CD-495C-928D-57DFBAEFE08F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53028F20-37CD-495C-928D-57DFBAEFE08F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CE1AB53-16AD-45B1-A277-699821D893E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CE1AB53-16AD-45B1-A277-699821D893E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CE1AB53-16AD-45B1-A277-699821D893E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CE1AB53-16AD-45B1-A277-699821D893E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0430FBFC-3C60-4BE9-9611-19E91D7D49FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0430FBFC-3C60-4BE9-9611-19E91D7D49FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0430FBFC-3C60-4BE9-9611-19E91D7D49FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0430FBFC-3C60-4BE9-9611-19E91D7D49FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92A4021B-D5F2-46DD-B309-5274E964D23D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92A4021B-D5F2-46DD-B309-5274E964D23D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92A4021B-D5F2-46DD-B309-5274E964D23D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92A4021B-D5F2-46DD-B309-5274E964D23D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08107C5C-D353-4D78-997E-8CC7C892A1E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08107C5C-D353-4D78-997E-8CC7C892A1E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08107C5C-D353-4D78-997E-8CC7C892A1E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08107C5C-D353-4D78-997E-8CC7C892A1E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6265EEBD-AE54-4B1E-9633-665DFFEBBC16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6265EEBD-AE54-4B1E-9633-665DFFEBBC16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6265EEBD-AE54-4B1E-9633-665DFFEBBC16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6265EEBD-AE54-4B1E-9633-665DFFEBBC16}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A98866E1-7CA7-4DBC-A23B-0E02201DC2E3} = {DD575ECD-51DE-41E3-9EBB-DFCFA7050018}
+		{53028F20-37CD-495C-928D-57DFBAEFE08F} = {85E8EDB6-4F13-4E81-9A71-C224B0C1FC76}
+		{6CE1AB53-16AD-45B1-A277-699821D893E4} = {85E8EDB6-4F13-4E81-9A71-C224B0C1FC76}
+		{0430FBFC-3C60-4BE9-9611-19E91D7D49FF} = {DD575ECD-51DE-41E3-9EBB-DFCFA7050018}
+		{92A4021B-D5F2-46DD-B309-5274E964D23D} = {85E8EDB6-4F13-4E81-9A71-C224B0C1FC76}
+		{08107C5C-D353-4D78-997E-8CC7C892A1E0} = {DD575ECD-51DE-41E3-9EBB-DFCFA7050018}
+		{6265EEBD-AE54-4B1E-9633-665DFFEBBC16} = {85E8EDB6-4F13-4E81-9A71-C224B0C1FC76}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1E20AC8F-F16C-47D2-B500-31104BE2039D}
+	EndGlobalSection
+EndGlobal

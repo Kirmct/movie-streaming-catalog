@@ -1,0 +1,12 @@
+version: '3.4'
+
+services:
+  moviestreaming.catalog.fb:
+    container_name: catalogdb-e2e
+    hostname: catalogdb-e2e
+    image: mysql:8.0
+    ports:
+      - 33060:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: PASSW0RD!
+  
