@@ -11,6 +11,7 @@ public class Genre : AggregateRoot
         Name = name;
         IsActive = true;
         CreatedAt = DateTime.Now;
+        _categories = new List<Guid>();
 
         Validate();
     }
@@ -20,6 +21,7 @@ public class Genre : AggregateRoot
         Name = name;
         IsActive = isActive;
         CreatedAt = DateTime.Now;
+        _categories = new List<Guid>();
 
         Validate();
     }
@@ -28,9 +30,15 @@ public class Genre : AggregateRoot
 
 
     #region Properties
+
+    private List<Guid> _categories;
+
     public string Name { get; private set; }
     public bool IsActive { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public IReadOnlyList<Guid> Categories 
+        => _categories.AsReadOnly();
+
     #endregion
 
     #region Methods
@@ -50,6 +58,12 @@ public class Genre : AggregateRoot
     public void Update(string name)
     {
         Name = name;
+        Validate();
+    }
+
+    public void AddCategory(Guid categoryId)
+    {
+        _categories.Add(categoryId);
         Validate();
     }
 

@@ -120,7 +120,37 @@ public class GenreTest
         var action = () => genre.Update(newGenreName!);
 
         var exception = Assert.Throws<EntityValidationException>(action);
-        Assert.Equal("Name should not be null or empty", exception.Message);        
+        Assert.Equal("Name should not be null or empty", exception.Message);  
+    }
 
+    [Fact(DisplayName = nameof(AddCategory))]
+    [Trait("Domain", "Genre - Aggregates")]
+    public void AddCategory()
+    {
+        var genre = _fixture.GetExampleGenre();
+        var categoryGuid = Guid.NewGuid();
+
+        genre.AddCategory(categoryGuid);
+
+        Assert.NotNull(genre);
+        Assert.Equal(1, genre.Categories.Count);
+        Assert.Contains(categoryGuid, genre.Categories);
+    }
+
+    [Fact(DisplayName = nameof(AddTwoCategories))]
+    [Trait("Domain", "Genre - Aggregates")]
+    public void AddTwoCategories()
+    {
+        var genre = _fixture.GetExampleGenre();
+        var categoryGuid1 = Guid.NewGuid();
+        var categoryGuid2 = Guid.NewGuid();
+
+        genre.AddCategory(categoryGuid1);
+        genre.AddCategory(categoryGuid2);
+
+        Assert.NotNull(genre);
+        Assert.Equal(2, genre.Categories.Count);
+        Assert.Contains(categoryGuid1, genre.Categories);
+        Assert.Contains(categoryGuid2, genre.Categories);
     }
 }
