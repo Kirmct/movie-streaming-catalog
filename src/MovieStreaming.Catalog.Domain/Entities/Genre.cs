@@ -7,6 +7,7 @@ public class Genre : AggregateRoot
     #region Constructors
     
     public Genre(string name)
+        : base()
     {
         Name = name;
         IsActive = true;
@@ -17,6 +18,7 @@ public class Genre : AggregateRoot
     }
 
     public Genre(string name, bool isActive)
+        : base()
     {
         Name = name;
         IsActive = isActive;
@@ -67,6 +69,17 @@ public class Genre : AggregateRoot
         Validate();
     }
 
+    public void RemoveCategory(Guid categoryId) 
+    {
+        _categories.Remove(categoryId);
+        Validate();
+    }
+
+    public void RemoveAllCategories()
+    {
+        _categories.Clear();
+        Validate();
+    }
     #endregion
 
     #region Validation Methods

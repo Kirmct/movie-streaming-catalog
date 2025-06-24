@@ -153,4 +153,48 @@ public class GenreTest
         Assert.Contains(categoryGuid1, genre.Categories);
         Assert.Contains(categoryGuid2, genre.Categories);
     }
+
+    [Fact(DisplayName = nameof(RemoveCategories))]
+    [Trait("Domain", "Genre - Aggregates")]
+    public void RemoveCategories()
+    {
+        var exampleGuid = Guid.NewGuid();
+        var genre = _fixture.GetExampleGenre(
+            categoriesIdList: new List<Guid>() 
+            {
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                exampleGuid,
+                Guid.NewGuid()
+            }
+        );
+
+        genre.RemoveCategory(exampleGuid);
+
+        Assert.NotNull(genre);
+        Assert.Equal(4, genre.Categories.Count);
+        Assert.DoesNotContain(exampleGuid, genre.Categories);
+    }
+
+    [Fact(DisplayName = nameof(RemoveAllCategories))]
+    [Trait("Domain", "Genre - Aggregates")]
+    public void RemoveAllCategories()
+    {
+        var genre = _fixture.GetExampleGenre(
+            categoriesIdList: new List<Guid>()
+            {
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                 Guid.NewGuid(),
+                Guid.NewGuid()
+            }
+        );
+
+        genre.RemoveAllCategories();
+
+        Assert.NotNull(genre);
+        Assert.Equal(0, genre.Categories.Count);
+    }
 }
