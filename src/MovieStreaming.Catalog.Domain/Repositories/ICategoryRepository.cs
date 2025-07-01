@@ -7,4 +7,5 @@ public interface ICategoryRepository
     : IGenericRepository<Category>,
     ISearcheableRepository<Category>
 {
+    Task<IReadOnlyList<Guid>> GetIdsListByIds(List<Guid> ids, CancellationToken cancellationToken);
 }

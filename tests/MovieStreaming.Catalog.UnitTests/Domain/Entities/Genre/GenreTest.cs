@@ -22,6 +22,7 @@ public class GenreTest
         var datetimeAfter = DateTime.Now.AddSeconds(1);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(validName, genre.Name);
         Assert.True(genre.IsActive);
         Assert.NotEqual(default, genre.CreatedAt);
@@ -41,6 +42,7 @@ public class GenreTest
         var datetimeAfter = DateTime.Now.AddSeconds(1);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(validName, genre.Name);
         Assert.Equal(isActive, genre.IsActive);
         Assert.NotEqual(default, genre.CreatedAt);
@@ -73,6 +75,7 @@ public class GenreTest
         genre.Activate();
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.True(genre.IsActive);
         Assert.NotEqual(default, genre.CreatedAt);
     }
@@ -88,6 +91,7 @@ public class GenreTest
         genre.Deactivate();
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.False(genre.IsActive);
         Assert.NotEqual(default, genre.CreatedAt);
     }
@@ -104,6 +108,7 @@ public class GenreTest
         genre.Update(newGenreName);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(newGenreName, genre.Name);
         Assert.Equal(oldIsActive, genre.IsActive);
         Assert.NotEqual(default, genre.CreatedAt);
@@ -133,6 +138,7 @@ public class GenreTest
         genre.AddCategory(categoryGuid);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(1, genre.Categories.Count);
         Assert.Contains(categoryGuid, genre.Categories);
     }
@@ -149,6 +155,7 @@ public class GenreTest
         genre.AddCategory(categoryGuid2);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(2, genre.Categories.Count);
         Assert.Contains(categoryGuid1, genre.Categories);
         Assert.Contains(categoryGuid2, genre.Categories);
@@ -173,6 +180,7 @@ public class GenreTest
         genre.RemoveCategory(exampleGuid);
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(4, genre.Categories.Count);
         Assert.DoesNotContain(exampleGuid, genre.Categories);
     }
@@ -195,6 +203,7 @@ public class GenreTest
         genre.RemoveAllCategories();
 
         Assert.NotNull(genre);
+        Assert.NotEqual(default, genre.Id);
         Assert.Equal(0, genre.Categories.Count);
     }
 }

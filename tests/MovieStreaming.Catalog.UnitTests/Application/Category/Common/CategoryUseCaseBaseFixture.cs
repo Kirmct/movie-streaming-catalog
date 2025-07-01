@@ -36,9 +36,6 @@ public abstract class CategoryUseCaseBaseFixture
         return categoryDescription;
     }
 
-    public bool GetRandomBoolean()
-        => new Random().NextDouble() < 0.5;
-
     public DomainEntity.Category GetExampleCategory()
         => new(
             GetValidCategoryName(),

@@ -2,7 +2,8 @@
 using MovieStreaming.Catalog.Domain.Validations;
 
 namespace MovieStreaming.Catalog.Domain.Entities;
-public class Genre : AggregateRoot
+public class Genre 
+    : AggregateRoot
 {
     #region Constructors
     
@@ -29,7 +30,6 @@ public class Genre : AggregateRoot
     }
 
     #endregion
-
 
     #region Properties
 
