@@ -28,21 +28,11 @@ public class CreateGenre : ICreateGenre
             request.IsActive
         );
 
-        if (request.CategoriesIds is not null)
+        if ((request.CategoriesIds?.Count ?? 0) > 0)
         {
-            var idInPersistence = await _categoryRepository
-                .GetIdsListByIds(request.CategoriesIds, cancellationToken);
+            await ValidateCategoriesIds(request, cancellationToken);
 
-            if (idInPersistence.Count < request.CategoriesIds.Count)
-            {
-                var notFoundIds = request.CategoriesIds
-                    .FindAll(x => !idInPersistence.Contains(x)
-                );
-                var notFoundIdAsString = string.Join(',', notFoundIds);
-                throw new RelatedAggregateException($"Related category Id (or Ids) not found: {notFoundIdAsString}");
-            }
-
-            request.CategoriesIds.ForEach(
+            request.CategoriesIds?.ForEach(
                 categorieId => genre.AddCategory(categorieId)
             );
         }
@@ -51,5 +41,23 @@ public class CreateGenre : ICreateGenre
         await _unitOfWork.Commit(cancellationToken);
 
         return GenreModelOutput.FromGenre(genre);
+    }
+
+    private async Task ValidateCategoriesIds(CreateGenreInput request, CancellationToken cancellationToken)
+    {
+        var idInPersistence = await _categoryRepository
+                .GetIdsListByIds(request.CategoriesIds!, cancellationToken);
+
+        if (idInPersistence.Count < request.CategoriesIds!.Count)
+        {
+            var notFoundIds = request.CategoriesIds
+                .FindAll(x => !idInPersistence.Contains(x)
+            );
+
+            var notFoundIdAsString = string.Join(',', notFoundIds);
+            throw new RelatedAggregateException(
+                $"Related category Id (or Ids) not found: {notFoundIdAsString}"
+            );
+        }
     }
 }

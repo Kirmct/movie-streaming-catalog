@@ -1,5 +1,6 @@
 ﻿using Moq;
 using MovieStreaming.Catalog.Application.Exceptions;
+using MovieStreaming.Catalog.Domain.Exceptions;
 using DomainEntity = MovieStreaming.Catalog.Domain.Entities;
 using UseCase = MovieStreaming.Catalog.Application.UseCases.Genre.CreateGenre;
 
@@ -144,5 +145,32 @@ public class CreateGenreTest
         );
 
         Assert.Equal($"Related category Id (or Ids) not found: {exampleGuid}", exception.Message);
+    }
+
+    [Theory(DisplayName = nameof(ThrowWhenNameIsInvalid))]
+    [Trait("Application", "CreateGenre - Use Cases")]
+    [InlineData("")]
+    [InlineData(null)]
+    [InlineData(" ")]
+    public async Task ThrowWhenNameIsInvalid(string? name)
+    {
+        var genreRepositoryMock = _fixture.GetGenreRepositoryMock();
+        var categoryRepositoryMock = _fixture.GetCategoryRepositoryMock();
+        var unitOfWorkMock = _fixture.GetUnitOfWorkMock();
+
+        var input = _fixture.GetExampleInput(name);
+        
+        var useCase = new UseCase.CreateGenre(
+            genreRepositoryMock.Object,
+            unitOfWorkMock.Object,
+            categoryRepositoryMock.Object
+        );
+
+        var action = async () => await useCase.Handle(input, CancellationToken.None);
+
+        var exception = await Assert.ThrowsAnyAsync<EntityValidationException>(action);
+
+        Assert.Equal($"Name should not be null or empty", exception.Message);      
+
     }
 }

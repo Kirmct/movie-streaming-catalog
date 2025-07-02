@@ -17,6 +17,12 @@ public class CreateGenreTestFixture
             GetRandomBoolean()
         );
 
+    public CreateGenreInput GetExampleInput(string? name)
+        => new(
+            name!,
+            GetRandomBoolean()
+        );
+
     public CreateGenreInput GetExampleInputWithCategories()
     {
         var numberOfCategoriesId = new Random().Next(1,10);
