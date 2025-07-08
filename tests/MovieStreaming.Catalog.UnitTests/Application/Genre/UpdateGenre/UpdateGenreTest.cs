@@ -191,4 +191,192 @@ public class UpdateGenreTest
         Assert.Equal(exampleGenre.CreatedAt, output.CreatedAt);
         Assert.Equal(0, output.Categories.Count);
     }
+
+    [Fact(DisplayName = nameof(UpdateGenreAddingCategoriesIds))]
+    [Trait("Application", "UpdateGenre - Use Cases")]
+    public async Task UpdateGenreAddingCategoriesIds()
+    {
+        var genreRepositoryMock = _fixture.GetGenreRepositoryMock();
+        var categoryRepositoryMock = _fixture.GetCategoryRepositoryMock();
+        var unitOfWorkMock = _fixture.GetUnitOfWorkMock();
+
+        var exampleGenre = _fixture.GetExampleGenre();
+        var newNameExample = _fixture.GetValidGenreName();
+        var newIsActive = !exampleGenre.IsActive;
+        var exampleCategoriesIdList = _fixture.GetRandomIdsList();
+
+        genreRepositoryMock.Setup(x => x.Get(
+            It.Is<Guid>(x => x == exampleGenre.Id),
+            It.IsAny<CancellationToken>()
+        )).ReturnsAsync(exampleGenre);
+
+        categoryRepositoryMock.Setup(x => x.GetIdsListByIds(
+           It.IsAny<List<Guid>>(),
+           It.IsAny<CancellationToken>()
+       )).ReturnsAsync(exampleCategoriesIdList);
+
+        var input = new UpdateGenreInput(
+            exampleGenre.Id,
+            newNameExample,
+            newIsActive,
+            exampleCategoriesIdList
+        );
+
+        var useCase = new UseCase.UpdateGenre(
+            genreRepositoryMock.Object,
+            unitOfWorkMock.Object,
+            categoryRepositoryMock.Object
+        );
+
+        GenreModelOutput output = await useCase.Handle(input, CancellationToken.None);
+
+        genreRepositoryMock.Verify(
+            x => x.Update(
+                It.Is<DomainEntity.Genre>(x => x.Id == exampleGenre.Id),
+                It.IsAny<CancellationToken>()
+            ),
+            Times.Once
+        );
+
+        unitOfWorkMock.Verify(
+            x => x.Commit(
+                It.IsAny<CancellationToken>()
+            ),
+            Times.Once
+        );
+
+        Assert.NotNull(output);
+        Assert.Equal(exampleGenre.Id, output.Id);
+        Assert.Equal(newNameExample, output.Name);
+        Assert.Equal(newIsActive, output.IsActive);
+        Assert.Equal(exampleGenre.CreatedAt, output.CreatedAt);
+        Assert.Equal(exampleCategoriesIdList.Count, output.Categories.Count);
+
+        foreach (var item in exampleCategoriesIdList)
+            Assert.Contains(item, output.Categories);
+    }
+
+    [Fact(DisplayName = nameof(UpdateGenreReplacingCategoriesIds))]
+    [Trait("Application", "UpdateGenre - Use Cases")]
+    public async Task UpdateGenreReplacingCategoriesIds()
+    {
+        var genreRepositoryMock = _fixture.GetGenreRepositoryMock();
+        var unitOfWorkMock = _fixture.GetUnitOfWorkMock();
+        var categoryRepositoryMock = _fixture.GetCategoryRepositoryMock();
+
+        var exampleGenre = _fixture.GetExampleGenre(
+            categoriesIds: _fixture.GetRandomIdsList()
+        );
+        var newNameExample = _fixture.GetValidGenreName();
+        var newIsActive = !exampleGenre.IsActive;
+        var exampleCategoriesIdList = _fixture.GetRandomIdsList();
+
+        genreRepositoryMock.Setup(x => x.Get(
+            It.Is<Guid>(x => x == exampleGenre.Id),
+            It.IsAny<CancellationToken>()
+        )).ReturnsAsync(exampleGenre);
+
+        categoryRepositoryMock.Setup(x => x.GetIdsListByIds(
+           It.IsAny<List<Guid>>(),
+           It.IsAny<CancellationToken>()
+       )).ReturnsAsync(exampleCategoriesIdList);
+
+        var input = new UpdateGenreInput(
+            exampleGenre.Id,
+            newNameExample,
+            newIsActive,
+            exampleCategoriesIdList
+        );
+
+        var useCase = new UseCase.UpdateGenre(
+            genreRepositoryMock.Object,
+            unitOfWorkMock.Object,
+            categoryRepositoryMock.Object
+        );
+
+        GenreModelOutput output = await useCase.Handle(input, CancellationToken.None);
+
+        genreRepositoryMock.Verify(
+            x => x.Update(
+                It.Is<DomainEntity.Genre>(x => x.Id == exampleGenre.Id),
+                It.IsAny<CancellationToken>()
+            ),
+            Times.Once
+        );
+
+        unitOfWorkMock.Verify(
+            x => x.Commit(
+                It.IsAny<CancellationToken>()
+            ),
+            Times.Once
+        );
+
+        Assert.NotNull(output);
+        Assert.Equal(exampleGenre.Id, output.Id);
+        Assert.Equal(newNameExample, output.Name);
+        Assert.Equal(newIsActive, output.IsActive);
+        Assert.Equal(exampleGenre.CreatedAt, output.CreatedAt);
+        Assert.Equal(exampleCategoriesIdList.Count, output.Categories.Count);
+
+        foreach (var item in exampleCategoriesIdList)
+            Assert.Contains(item, output.Categories);
+    }
+
+    [Fact(DisplayName = nameof(ThrowWhenCategoryNotFound))]
+    [Trait("Application", "UpdateGenre - Use Cases")]
+    public async Task ThrowWhenCategoryNotFound()
+    {
+        var genreRepositoryMock = _fixture.GetGenreRepositoryMock();
+        var categoryRepositoryMock = _fixture.GetCategoryRepositoryMock();
+        var unitOfWorkMock = _fixture.GetUnitOfWorkMock();
+
+        var exampleGenre = _fixture.GetExampleGenre(
+            categoriesIds: _fixture.GetRandomIdsList()
+        );
+
+        var exampleNewCategoriesIdsList = _fixture.GetRandomIdsList(10);
+        var listReturnedByCategoryRepository =
+            exampleNewCategoriesIdsList
+                .GetRange(0, exampleNewCategoriesIdsList.Count - 2);
+
+        var idsNotReturnedByCategoryRepository =
+            exampleNewCategoriesIdsList
+                .GetRange(exampleNewCategoriesIdsList.Count - 2, 2);
+
+        var newNameExample = _fixture.GetValidGenreName();
+        var newIsActive = !exampleGenre.IsActive;
+
+        genreRepositoryMock.Setup(x => x.Get(
+            It.Is<Guid>(x => x == exampleGenre.Id),
+            It.IsAny<CancellationToken>()
+        )).ReturnsAsync(exampleGenre);
+
+        categoryRepositoryMock.Setup(x => x.GetIdsListByIds(
+            It.IsAny<List<Guid>>(),
+            It.IsAny<CancellationToken>()
+        )).ReturnsAsync(listReturnedByCategoryRepository);
+
+        var input = new UpdateGenreInput(
+            exampleGenre.Id,
+            newNameExample,
+            newIsActive,
+            exampleNewCategoriesIdsList
+        );
+
+        var useCase = new UseCase.UpdateGenre(
+            genreRepositoryMock.Object,
+            unitOfWorkMock.Object,
+            categoryRepositoryMock.Object
+        );
+
+        var action = async () => await useCase.Handle(input, CancellationToken.None);
+
+        var exception = await Assert.ThrowsAsync<RelatedAggregateException>(action);
+
+        var notFoundIdsAsString = string
+            .Join(", ", idsNotReturnedByCategoryRepository
+        );
+        Assert.Equal($"Related category Id (or Ids) not found: {notFoundIdsAsString}", exception.Message);
+
+    }
 }

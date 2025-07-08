@@ -1,6 +1,6 @@
 ﻿using Moq;
 using MovieStreaming.Catalog.Application.Interfaces;
-using DomainEntity =  MovieStreaming.Catalog.Domain.Entities;
+using DomainEntity = MovieStreaming.Catalog.Domain.Entities;
 using MovieStreaming.Catalog.Domain.Repositories;
 using MovieStreaming.Catalog.UnitTests.Common;
 
@@ -20,9 +20,26 @@ public class GenreUseCaseBaseFixture
     public string GetValidGenreName()
         => Faker.Commerce.Categories(1)[0];
 
-    public DomainEntity.Genre GetExampleGenre(bool? isActive = null)
-        => new(
+    public DomainEntity.Genre GetExampleGenre(
+        bool? isActive = null, 
+        List<Guid>? categoriesIds = null)
+    {
+        var genre = new DomainEntity.Genre(
             GetValidGenreName(),
             isActive ?? GetRandomBoolean()
         );
+
+        categoriesIds?.ForEach(
+            genre.AddCategory
+        );
+
+        return genre;
+    }
+         
+
+    public List<Guid> GetRandomIdsList(int? count = null)
+        => Enumerable.Range(1, count ?? (new Random().Next(1, 10)))
+            .Select(_ => Guid.NewGuid())
+            .ToList();
+
 }
