@@ -1,7 +1,6 @@
 ﻿using Moq;
 using MovieStreaming.Catalog.Application.Exceptions;
 using MovieStreaming.Catalog.Application.UseCases.Genre.DeleteGenre;
-using MovieStreaming.Catalog.Application.UseCases.Genre.GetGenre;
 using UseCase = MovieStreaming.Catalog.Application.UseCases.Genre.DeleteGenre;
 
 namespace MovieStreaming.Catalog.UnitTests.Application.Genre.DeleteGenre;

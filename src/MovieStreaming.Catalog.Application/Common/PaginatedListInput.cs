@@ -1,4 +1,5 @@
-﻿using MovieStreaming.Catalog.Domain.SeedWork.SearcheableRepository;
+﻿using MediatR;
+using MovieStreaming.Catalog.Domain.SeedWork.SearcheableRepository;
 
 namespace MovieStreaming.Catalog.Application.Common;
 public abstract class PaginatedListInput
@@ -22,4 +23,7 @@ public abstract class PaginatedListInput
     public string Search { get; set; }
     public string Sort { get; set; }
     public ESearchOrder Dir { get; set; }
+
+    public SearchInput ToSearchInput()
+        => new SearchInput(Page,PerPage, Search,Sort, Dir);
 }
