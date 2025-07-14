@@ -1,5 +1,4 @@
-﻿using MediatR;
-using MovieStreaming.Catalog.Domain.SeedWork.SearcheableRepository;
+﻿using MovieStreaming.Catalog.Domain.SeedWork.SearcheableRepository;
 
 namespace MovieStreaming.Catalog.Application.Common;
 public abstract class PaginatedListInput
