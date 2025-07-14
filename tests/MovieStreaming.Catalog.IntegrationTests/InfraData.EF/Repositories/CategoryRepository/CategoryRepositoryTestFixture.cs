@@ -34,9 +34,6 @@ public class CategoryRepositoryTestFixture
         return categoryDescription;
     }
 
-    public bool GetRandomBoolean()
-        => new Random().NextDouble() < 0.5;
-
     public Category GetExampleCategory()
         => new(
             GetValidCategoryName(),

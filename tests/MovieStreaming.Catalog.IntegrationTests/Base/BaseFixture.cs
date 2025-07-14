@@ -25,4 +25,7 @@ public class BaseFixture
 
         return context;
     }
+
+    public bool GetRandomBoolean()
+        => new Random().NextDouble() < 0.5;
 }
