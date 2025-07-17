@@ -52,9 +52,19 @@ public class GenreRepository
         }
     }    
 
-    public Task Update(Genre aggregate, CancellationToken cancellationToken)
+    public async Task Update(Genre aggregate, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        _genres.Update(aggregate);
+        _genresCategories.RemoveRange(
+            _genresCategories.Where(x => x.GenreId == aggregate.Id)
+        );
+        if (aggregate.Categories.Count > 0)
+        {
+            var relations = aggregate.Categories.Select(
+                categoryId => new GenresCategories(categoryId, aggregate.Id)
+            );
+            await _genresCategories.AddRangeAsync(relations, cancellationToken);
+        }
     }
 
     public Task Delete(Genre aggregate, CancellationToken cancellationToken)
