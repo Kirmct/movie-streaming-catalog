@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MovieStreaming.Catalog.Application.Exceptions;
+using MovieStreaming.Catalog.Domain.SeedWork.SearcheableRepository;
 using MovieStreaming.Catalog.Infra.Data.EF;
 using MovieStreaming.Catalog.Infra.Data.EF.Models;
 using Repository = MovieStreaming.Catalog.Infra.Data.EF.Repositories;
@@ -352,6 +353,266 @@ public class GenreRepositoryTest
             var expected = updateCategoriesListExample
                 .FirstOrDefault(x => x.Id == relation.CategoryId);
             Assert.NotNull(expected);
+        }
+    }
+
+    [Fact(DisplayName = nameof(SearchReturnsItemsAndTotal))]
+    [Trait("Integration/Infra.Data", "GenreRepository - Repositories")]
+    public async Task SearchReturnsItemsAndTotal()
+    {
+        AppDbContext dbContext = _fixture.CreateDbContext();
+        var exampleGenresList = _fixture.GetExampleListGenres(10);
+
+        await dbContext.AddRangeAsync(exampleGenresList);
+        await dbContext.SaveChangesAsync(CancellationToken.None);
+
+        var actDbContext = _fixture.CreateDbContext(true);
+        var genreRepository = new Repository.GenreRepository(actDbContext);
+
+        var searchInput = new SearchInput(1, 20, "", "", ESearchOrder.Asc);
+        var searchResult = await genreRepository
+            .Search(searchInput, CancellationToken.None);
+
+        Assert.NotNull(searchResult);
+        Assert.Equal(searchInput.Page, searchResult.CurrentPage);
+        Assert.Equal(searchInput.PerPage, searchResult.PerPage);
+        Assert.Equal(exampleGenresList.Count, searchResult.Total);
+        Assert.Equal(exampleGenresList.Count, searchResult.Items.Count);
+
+        foreach (var resultItem in searchResult.Items)
+        {
+            var exampleGenre = exampleGenresList
+                .Find(x => x.Id == resultItem.Id);
+            Assert.NotNull(exampleGenre);
+            Assert.Equal(resultItem.Name, exampleGenre!.Name);
+            Assert.Equal(resultItem.IsActive, exampleGenre!.IsActive);
+            Assert.Equal(resultItem.CreatedAt, exampleGenre!.CreatedAt);
+        }
+    }
+
+    [Fact(DisplayName = nameof(SearchReturnsRelations))]
+    [Trait("Integration/Infra.Data", "GenreRepository - Repositories")]
+    public async Task SearchReturnsRelations()
+    {
+        AppDbContext dbContext = _fixture.CreateDbContext();
+        var exampleGenresList = _fixture.GetExampleListGenres(10);
+        await dbContext.AddRangeAsync(exampleGenresList);
+
+        var random = new Random();
+        exampleGenresList.ForEach(exampleGenre =>
+        {
+            var categoriesListToRelations = _fixture
+                .GetExampleCategoryList(random.Next(0, 4));
+
+            if (categoriesListToRelations.Count > 0)
+            {
+                categoriesListToRelations.ForEach(
+                    category => exampleGenre.AddCategory(category.Id)
+                );
+                dbContext.Categories.AddRange(categoriesListToRelations);
+                var relationsToAdd = categoriesListToRelations
+                    .Select(
+                        category => new GenresCategories(category.Id, exampleGenre.Id)
+                    ).ToList();
+                dbContext.GenresCategories.AddRange(relationsToAdd);
+            }
+        });
+        await dbContext.SaveChangesAsync(CancellationToken.None);
+
+        var actDbContext = _fixture.CreateDbContext(true);
+        var genreRepository = new Repository.GenreRepository(actDbContext);
+
+        var searchInput = new SearchInput(1, 20, "", "", ESearchOrder.Asc);
+        var searchResult = await genreRepository
+            .Search(searchInput, CancellationToken.None);
+
+        Assert.NotNull(searchResult);
+        Assert.Equal(searchInput.Page, searchResult.CurrentPage);
+        Assert.Equal(searchInput.PerPage, searchResult.PerPage);
+        Assert.Equal(exampleGenresList.Count, searchResult.Total);
+        Assert.Equal(exampleGenresList.Count, searchResult.Items.Count);
+
+        foreach (var resultItem in searchResult.Items)
+        {
+            var exampleGenre = exampleGenresList
+                .Find(x => x.Id == resultItem.Id);
+            Assert.NotNull(exampleGenre);
+            Assert.Equal(resultItem.Name, exampleGenre!.Name);
+            Assert.Equal(resultItem.IsActive, exampleGenre!.IsActive);
+            Assert.Equal(resultItem.CreatedAt, exampleGenre!.CreatedAt);
+
+            Assert.Equal(exampleGenre.Categories.Count, resultItem.Categories.Count);
+            Assert.Equal(resultItem.Categories, exampleGenre.Categories);
+            //foreach (var resultItemCategoryId in resultItem.Categories)
+            //{
+            //    var expectedCategory = exampleGenre.Categories
+            //        .FirstOrDefault(x => x == resultItemCategoryId);
+            //    Assert.NotEqual(default, expectedCategory);
+            //}
+        }
+    } 
+
+    [Fact(DisplayName = nameof(SearchReturnsEmptyWhenPersistenceIsEmpty))]
+    [Trait("Integration/Infra.Data", "GenreRepository - Repositories")]
+    public async Task SearchReturnsEmptyWhenPersistenceIsEmpty()
+    {
+        var actDbContext = _fixture.CreateDbContext();
+        var genreRepository = new Repository.GenreRepository(actDbContext);
+
+        var searchInput = new SearchInput(1, 20, "", "", ESearchOrder.Asc);
+        var searchResult = await genreRepository
+            .Search(searchInput, CancellationToken.None);
+
+        Assert.NotNull(searchResult);
+        Assert.Equal(searchInput.Page, searchResult.CurrentPage);
+        Assert.Equal(searchInput.PerPage, searchResult.PerPage);
+        Assert.Equal(0, searchResult.Total);
+        Assert.Equal(0, searchResult.Items.Count);        
+    }
+
+    [Theory(DisplayName = nameof(SearchReturnsPagineted))]
+    [Trait("Integration/Infra.Data", "GenreRepository - Repositories")]
+    [InlineData(10, 1, 5, 5)]
+    [InlineData(10, 2, 5, 5)]
+    [InlineData(7, 2, 5, 2)]
+    [InlineData(7, 3, 5, 0)]
+    public async Task SearchReturnsPagineted(
+        int quantityToGenerate,
+        int page,
+        int perPage,
+        int expectedQuantityItems)
+    {
+        AppDbContext dbContext = _fixture.CreateDbContext();
+        var exampleGenresList = _fixture.GetExampleListGenres(quantityToGenerate);
+        await dbContext.AddRangeAsync(exampleGenresList);
+
+        var random = new Random();
+        exampleGenresList.ForEach(exampleGenre =>
+        {
+            var categoriesListToRelations = _fixture
+                .GetExampleCategoryList(random.Next(0, 4));
+
+            if (categoriesListToRelations.Count > 0)
+            {
+                categoriesListToRelations.ForEach(
+                    category => exampleGenre.AddCategory(category.Id)
+                );
+                dbContext.Categories.AddRange(categoriesListToRelations);
+                var relationsToAdd = categoriesListToRelations
+                    .Select(
+                        category => new GenresCategories(category.Id, exampleGenre.Id)
+                    ).ToList();
+                dbContext.GenresCategories.AddRange(relationsToAdd);
+            }
+        });
+        await dbContext.SaveChangesAsync(CancellationToken.None);
+
+        var actDbContext = _fixture.CreateDbContext(true);
+        var genreRepository = new Repository.GenreRepository(actDbContext);
+
+        var searchInput = new SearchInput(page, perPage, "", "", ESearchOrder.Asc);
+        var searchResult = await genreRepository
+            .Search(searchInput, CancellationToken.None);
+
+        Assert.NotNull(searchResult);
+        Assert.Equal(searchInput.Page, searchResult.CurrentPage);
+        Assert.Equal(searchInput.PerPage, searchResult.PerPage);
+        Assert.Equal(exampleGenresList.Count, searchResult.Total);
+        Assert.Equal(expectedQuantityItems, searchResult.Items.Count);
+
+        foreach (var resultItem in searchResult.Items)
+        {
+            var exampleGenre = exampleGenresList
+                .Find(x => x.Id == resultItem.Id);
+            Assert.NotNull(exampleGenre);
+            Assert.Equal(resultItem.Name, exampleGenre!.Name);
+            Assert.Equal(resultItem.IsActive, exampleGenre!.IsActive);
+            Assert.Equal(resultItem.CreatedAt, exampleGenre!.CreatedAt);
+
+            Assert.Equal(exampleGenre.Categories.Count, resultItem.Categories.Count);
+            Assert.Equal(resultItem.Categories, exampleGenre.Categories);
+        }
+    }
+
+    [Theory(DisplayName = nameof(SearchByText))]
+    [Trait("Integration/Infra.Data", "GenreRepository - Repositories")]
+    [InlineData("Action", 1, 5, 1, 1)]
+    [InlineData("Horror", 1, 5, 3, 3)]
+    [InlineData("Horror", 2, 5, 0, 3)]
+    [InlineData("Sci-fi", 1, 5, 4, 4)]
+    [InlineData("Sci-fi", 1, 2, 2, 4)]
+    [InlineData("Sci-fi", 2, 3, 1, 4)]
+    [InlineData("Comedy", 1, 5, 0, 0)]
+    [InlineData("Robots", 1, 5, 2, 2)]
+    public async Task SearchByText(
+        string search,
+        int page,
+        int perPage,
+        int expectedQuantityItemsReturned,
+        int expectedQuantityTotalItems)
+    {
+        AppDbContext dbContext = _fixture.CreateDbContext();
+        var exampleGenresList = _fixture.GetExampleListGenresByNames(
+            new List<string>()
+            {
+                "Action",
+                "Horror",
+                "Horror - Robots",
+                "Horror - Based on Real Facts",
+                "Drama",
+                "Sci-fi IA",
+                "Sci-fi Space",
+                "Sci-fi Robots",
+                "Sci-fi Future",
+            }
+        );
+        await dbContext.AddRangeAsync(exampleGenresList);
+
+        var random = new Random();
+        exampleGenresList.ForEach(exampleGenre =>
+        {
+            var categoriesListToRelations = _fixture
+                .GetExampleCategoryList(random.Next(0, 4));
+
+            if (categoriesListToRelations.Count > 0)
+            {
+                categoriesListToRelations.ForEach(
+                    category => exampleGenre.AddCategory(category.Id)
+                );
+                dbContext.Categories.AddRange(categoriesListToRelations);
+                var relationsToAdd = categoriesListToRelations
+                    .Select(
+                        category => new GenresCategories(category.Id, exampleGenre.Id)
+                    ).ToList();
+                dbContext.GenresCategories.AddRange(relationsToAdd);
+            }
+        });
+        await dbContext.SaveChangesAsync(CancellationToken.None);
+
+        var actDbContext = _fixture.CreateDbContext(true);
+        var genreRepository = new Repository.GenreRepository(actDbContext);
+
+        var searchInput = new SearchInput(page, perPage, search, "", ESearchOrder.Asc);
+        var searchResult = await genreRepository
+            .Search(searchInput, CancellationToken.None);
+
+        Assert.NotNull(searchResult);
+        Assert.Equal(searchInput.Page, searchResult.CurrentPage);
+        Assert.Equal(searchInput.PerPage, searchResult.PerPage);
+        Assert.Equal(expectedQuantityTotalItems, searchResult.Total);
+        Assert.Equal(expectedQuantityItemsReturned, searchResult.Items.Count);
+
+        foreach (var resultItem in searchResult.Items)
+        {
+            var exampleGenre = exampleGenresList
+                .Find(x => x.Id == resultItem.Id);
+            Assert.NotNull(exampleGenre);
+            Assert.Equal(resultItem.Name, exampleGenre!.Name);
+            Assert.Equal(resultItem.IsActive, exampleGenre!.IsActive);
+            Assert.Equal(resultItem.CreatedAt, exampleGenre!.CreatedAt);
+
+            Assert.Equal(exampleGenre.Categories.Count, resultItem.Categories.Count);
+            Assert.Equal(resultItem.Categories, exampleGenre.Categories);
         }
     }
 }

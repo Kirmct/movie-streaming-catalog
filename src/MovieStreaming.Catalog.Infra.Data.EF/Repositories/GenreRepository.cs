@@ -36,9 +36,43 @@ public class GenreRepository
 
         return genre!;
     }
-    public Task<SearchOutput<Genre>> Search(SearchInput input, CancellationToken cancellationToken)
+    public async Task<SearchOutput<Genre>> Search(SearchInput input, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var toSkipt = (input.Page - 1) * input.PerPage;
+        var query = _genres.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(input.Search))
+            query = query.Where(g => g.Name.Contains(input.Search));
+
+        var total = await query.CountAsync();
+
+        var genres = await query
+            .Skip(toSkipt).Take(input.PerPage).ToListAsync();
+                
+        var genresId = genres
+            .Select(g => g.Id).ToList();
+
+        var relations = await _genresCategories
+            .Where(r => genresId.Contains(r.GenreId)
+        ).ToListAsync();
+
+        var relationsByGenreIdGroup = relations.GroupBy(x => x.GenreId).ToList();
+        relationsByGenreIdGroup.ForEach(relationGroup =>
+        {
+            var genre = genres.Find(g => g.Id == relationGroup.Key);
+            if (genre is null)
+                return;
+            relationGroup.ToList().ForEach(relation =>
+                {
+                    genre.AddCategory(relation.CategoryId);
+                }
+            );
+        });
+        return new SearchOutput<Genre>(
+            input.Page, 
+            input.PerPage, 
+            genres,
+            total);
     }
     public async Task Insert(Genre aggregate, CancellationToken cancellationToken)
     {

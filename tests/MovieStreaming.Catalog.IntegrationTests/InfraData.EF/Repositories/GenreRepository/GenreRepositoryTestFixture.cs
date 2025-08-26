@@ -1,5 +1,6 @@
 ﻿using MovieStreaming.Catalog.Domain.Entities;
 using MovieStreaming.Catalog.IntegrationTests.Base;
+using System.Runtime.Intrinsics.Arm;
 
 namespace MovieStreaming.Catalog.IntegrationTests.InfraData.EF.Repositories.GenreRepository;
 
@@ -16,10 +17,11 @@ public class GenreRepositoryTestFixture
 
     public Genre GetExampleGenre(
         bool? isActive = null,
-        List<Guid>? categoriesIds = null)
+        List<Guid>? categoriesIds = null,
+        string? name = null)
     {
         var genre = new Genre(
-            GetValidGenreName(),
+            name ?? GetValidGenreName(),
             isActive ?? GetRandomBoolean()
         );
 
@@ -35,19 +37,15 @@ public class GenreRepositoryTestFixture
             .Select(_ => Guid.NewGuid())
             .ToList();
 
-    public List<Genre> GetExampleGenresList(
+    public List<Genre> GetExampleListGenres(
         int count = 10)
-        => Enumerable.Range(1, count).Select(_ =>
-        {
-            var genre = new Genre(
-                GetValidGenreName(),
-                GetRandomBoolean()
-            );
-            GetRandomIdsList()
-                .ForEach(genre.AddCategory);
+        => Enumerable.Range(1, count)
+            .Select(_ =>GetExampleGenre()).ToList();
 
-            return genre;
-        }).ToList();
+    public List<Genre> GetExampleListGenresByNames(List<string> names)
+        => names
+            .Select(n => GetExampleGenre(name: n)
+        ).ToList();
 
     public string GetValidCategoryName()
     {
