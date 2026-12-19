@@ -1,10 +1,12 @@
 # Movie Streaming Catalog
 
-Catalog API for a movie streaming platform, built with .NET 8 and Clean Architecture. It manages categories and genres and is covered by unit, integration and end-to-end tests.
+[![CI](https://github.com/Kirmct/movie-streaming-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Kirmct/movie-streaming-catalog/actions/workflows/ci.yml)
+
+Catalog API for a movie streaming platform, built with .NET 6 and Clean Architecture. It manages categories and genres and is covered by unit, integration and end-to-end tests.
 
 ## Stack
 
-- C# and .NET 8, ASP.NET Core Web API
+- C# and .NET 6, ASP.NET Core Web API
 - Entity Framework Core with MySQL 8
 - Docker and Docker Compose
 - xUnit, FluentAssertions, Moq and Bogus

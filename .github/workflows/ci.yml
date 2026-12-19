@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore
+        run: dotnet restore MovieStreaming.Catalog.sln
+
+      - name: Build
+        run: dotnet build MovieStreaming.Catalog.sln --no-restore --configuration Release
+
+      - name: Unit tests
+        run: dotnet test tests/MovieStreaming.Catalog.UnitTests --no-build --configuration Release
+
+      - name: Integration tests
+        run: dotnet test tests/MovieStreaming.Catalog.IntegrationTests --no-build --configuration Release
