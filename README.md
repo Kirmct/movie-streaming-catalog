@@ -36,10 +36,14 @@ tests/
 ## How to run
 
 ```bash
+cp .env.example .env          # then set MYSQL_ROOT_PASSWORD in .env
 docker network create service_catalog
 docker compose up -d          # starts MySQL
+export ConnectionStrings__CatalogDb="Server=catalogdb;Port=3306;Database=catalog;Uid=root;Pwd=<your password>;"
 dotnet run --project src/MovieStreaming.Catalog.Api
 ```
+
+Database passwords are not stored in the repository: the config files use the placeholder `YOUR_PASSWORD`, and Docker Compose reads `MYSQL_ROOT_PASSWORD` from `.env`.
 
 Swagger is available at `https://localhost:7291/swagger`.
 
@@ -49,6 +53,7 @@ Swagger is available at `https://localhost:7291/swagger`.
 dotnet test tests/MovieStreaming.Catalog.UnitTests
 dotnet test tests/MovieStreaming.Catalog.IntegrationTests
 # end-to-end tests use their own MySQL container
-docker compose -f tests/MovieStreaming.Catalog.EndToEndTests/docker-compose.yml up -d
+docker compose --env-file .env -f tests/MovieStreaming.Catalog.EndToEndTests/docker-compose.yml up -d
+export ConnectionStrings__CatalogDb="Server=localhost;Port=33060;Database=catalog_e2e;Uid=root;Pwd=<your password>;"
 dotnet test tests/MovieStreaming.Catalog.EndToEndTests
 ```
